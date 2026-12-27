@@ -1,6 +1,6 @@
 
-const { betterAuth } = require("better-auth");
-const { mongodbAdapter } = require("better-auth/adapters/mongodb");
+// const { betterAuth } = require("better-auth");
+// const { mongodbAdapter } = require("better-auth/adapters/mongodb");
 const { MongoClient } = require("mongodb");
 
 let mongoClient;
@@ -8,6 +8,15 @@ let authInstance;
 
 async function createAuth() {
     if (authInstance) return authInstance;
+    const [
+        { betterAuth },
+        { mongodbAdapter },
+        { jwt },
+    ] = await Promise.all([
+        import("better-auth"),
+        import("better-auth/adapters/mongodb"),
+        import("better-auth/plugins"),
+    ]);
 
     if (!process.env.MONGODB_URI) {
         throw new Error("MONGODB_URI is missing.");
@@ -61,7 +70,7 @@ async function createAuth() {
         }),
 
         plugins: [
-            require("better-auth/plugins").jwt({
+            jwt({
                 jwt: {
                     issuer:
                         process.env.AUTH_JWT_ISSUER ||

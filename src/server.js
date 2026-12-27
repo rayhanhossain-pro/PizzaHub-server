@@ -6,7 +6,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 
-const { toNodeHandler } = require("better-auth/node");
+// const { toNodeHandler } = require("better-auth/node");
 const { createAuth } = require("./config/auth");
 const connectDatabase = require("./config/db");
 const routes = require("./routes");
@@ -48,6 +48,9 @@ app.post(
 app.all("/api/auth/*splat", async (req, res) => {
     try {
         const auth = await createAuth();
+
+        // Load Better Auth Node integration using dynamic import
+        const { toNodeHandler } = await import("better-auth/node");
 
         return toNodeHandler(auth)(req, res);
 
